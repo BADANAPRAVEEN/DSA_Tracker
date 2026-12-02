@@ -30,6 +30,15 @@
       <button id="logout-btn" class="secondary">Log out</button>
     </div>
 
+        <h2>Progress</h2>
+    <div class="cards">
+      <div class="stat-card"><span id="stat-solved">-</span><small>Solved</small></div>
+      <div class="stat-card"><span id="stat-percent">-</span><small>Completion</small></div>
+      <div class="stat-card"><span id="stat-streak">-</span><small>Current streak</small></div>
+    </div>
+    <div class="chart-box"><canvas id="topic-chart"></canvas></div>
+    <div class="chart-box"><canvas id="activity-chart"></canvas></div>
+    
     <div id="message" class="msg"></div>
 
     <h2>Due for revision</h2>
@@ -71,6 +80,7 @@
     <div id="stats"></div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

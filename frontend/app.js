@@ -5,6 +5,8 @@ const API =
 
 const list = document.getElementById("list");
 const dueList = document.getElementById("due-list");
+let topicChart = null;
+let activityChart = null;
 const message = document.getElementById("message");
 const authMessage = document.getElementById("auth-message");
 let messageTimer;
@@ -63,6 +65,8 @@ function updateView() {
 function logout(text) {
     clearSession();
     list.innerHTML = "";
+    if (topicChart) { topicChart.destroy(); topicChart = null; }
+    if (activityChart) { activityChart.destroy(); activityChart = null; }
     dueList.innerHTML = "";
     document.getElementById("stats").innerHTML = "";
     updateView();
@@ -306,10 +310,78 @@ async function reviewProblem(id, remembered) {
     }
 }
 
+async function loadDashboard() {
+    try {
+        const [sumRes, topicRes] = await Promise.all([
+            authFetch("/stats/summary"),
+            authFetch("/stats/topics"),
+        ]);
+        if (!sumRes.ok || !topicRes.ok) return;
+        const summary = await sumRes.json();
+        const topics = await topicRes.json();
+
+        const percent = summary.total ? Math.round(100 * summary.solved / summary.total) : 0;
+        document.getElementById("stat-solved").textContent = summary.solved + " / " + summary.total;
+        document.getElementById("stat-percent").textContent = percent + "%";
+        document.getElementById("stat-streak").textContent =
+            summary.streak + (summary.streak === 1 ? " day" : " days");
+
+        if (typeof Chart === "undefined") return; // the library didn't load
+
+        if (topicChart) topicChart.destroy();
+        topicChart = new Chart(document.getElementById("topic-chart"), {
+            type: "bar",
+            data: {
+                labels: topics.map(t => t.topic),
+                datasets: [
+                    { label: "Solved", data: topics.map(t => t.solved), backgroundColor: "#4f46e5" },
+                    { label: "Total", data: topics.map(t => t.total), backgroundColor: "#cbd5e1" },
+                ],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { title: { display: true, text: "Problems per topic" } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+            },
+        });
+
+        const counts = {};
+        summary.last_14_days.forEach(d => { counts[d.day] = d.count; });
+        const labels = [];
+        const values = [];
+        for (let i = 13; i >= 0; i--) {
+            const d = new Date();
+            d.setUTCDate(d.getUTCDate() - i);
+            const key = d.toISOString().slice(0, 10);
+            labels.push(key.slice(5));
+            values.push(counts[key] || 0);
+        }
+
+        if (activityChart) activityChart.destroy();
+        activityChart = new Chart(document.getElementById("activity-chart"), {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [{ label: "Solves and reviews", data: values, backgroundColor: "#16a34a" }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { title: { display: true, text: "Activity, last 14 days" } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+            },
+        });
+    } catch (err) {
+        /* the dashboard is optional, so fail quietly */
+    }
+}
+
 function refresh() {
     loadProblems();
     loadStats();
     loadDue();
+    loadDashboard();
 }
 
 async function addProblem() {

@@ -136,3 +136,29 @@ li button { margin-left: 0; margin-right: 6px; margin-top: 6px; }
 
 button.secondary { background: #64748b; }
 button.secondary:hover { background: #475569; }
+
+
+.cards { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+
+.stat-card {
+  flex: 1;
+  min-width: 120px;
+  background: white;
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+.stat-card span { display: block; font-size: 24px; font-weight: 700; color: #3730a3; }
+.stat-card small { color: #6b7280; }
+
+.chart-box {
+  position: relative;
+  height: 260px;
+  background: white;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}

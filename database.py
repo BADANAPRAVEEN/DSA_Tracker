@@ -53,6 +53,15 @@ def init_db():
                         ("Binary Search", "Searching", True, "Easy"),
                     ],
                 )
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS activity (
+                id SERIAL PRIMARY KEY,
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                day DATE NOT NULL DEFAULT CURRENT_DATE,
+                kind TEXT NOT NULL
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_activity_user_day ON activity(user_id, day)")
 
 def seed_sample_problems(conn, user_id: int):
     with conn.cursor() as cur:
